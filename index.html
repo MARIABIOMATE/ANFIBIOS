@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOS ANFIBIOS - Test rápido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde-fondo:#0b3b1f;
+    --verde-medio:#16713c;
+    --verde-claro:#2fa85a;
+    --lima:#7ed957;
+    --lima-claro:#c7f59a;
+    --crema:#f4ffe4;
+    --amarillo:#ffd23f;
+    --verde-ok:#43d675;
+    --verde-ok-osc:#0f9c4a;
+    --rojo:#ff5874;
+    --rojo-osc:#d62f4d;
+    --blanco:#ffffff;
+    --texto-osc:#0a3c1e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Nunito',sans-serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(126,217,87,.35), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(47,168,90,.45), transparent 50%),
+      linear-gradient(180deg, var(--verde-medio) 0%, var(--verde-fondo) 100%);
+    color:var(--blanco);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* burbujas decorativas (charca) */
+  .burbuja{
+    position:fixed;
+    bottom:-60px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.5), rgba(199,245,154,.06));
+    border:1px solid rgba(255,255,255,.18);
+    animation:subir linear infinite;
+    z-index:0;
+    pointer-events:none;
+  }
+  @keyframes subir{
+    0%{transform:translateY(0) translateX(0);opacity:0;}
+    10%{opacity:.7;}
+    90%{opacity:.5;}
+    100%{transform:translateY(-115vh) translateX(40px);opacity:0;}
+  }
+
+  .marco{
+    width:100%;
+    max-width:640px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:28px;
+    padding:26px 24px 30px;
+    box-shadow:0 24px 60px rgba(0,0,0,.4);
+    backdrop-filter:blur(6px);
+    position:relative;
+    z-index:1;
+  }
+
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-align:center;
+    line-height:1.05;
+  }
+
+  /* ---------- PANTALLA INICIO ---------- */
+  #inicio{text-align:center;animation:aparece .5s ease;}
+  #inicio .titulo-grande{
+    font-size:clamp(2.2rem,8.5vw,3.4rem);
+    background:linear-gradient(180deg,var(--lima-claro),var(--lima));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 4px 0 rgba(0,0,0,.15);
+    margin-bottom:6px;
+  }
+  #inicio .sub{
+    font-family:'Fredoka',sans-serif;
+    font-size:1.15rem;color:var(--crema);margin-bottom:20px;font-weight:500;
+  }
+  .tarjeta-info{
+    background:rgba(11,59,31,.55);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:18px;
+    padding:16px 20px;
+    margin:0 auto 22px;
+    text-align:left;
+    font-size:1rem;
+    line-height:1.6;
+    max-width:440px;
+  }
+  .tarjeta-info b{color:var(--lima-claro);}
+  .tarjeta-info .linea{display:flex;align-items:center;gap:10px;margin:6px 0;}
+  .punto{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+  .punto.t{background:var(--lima);}
+  .punto.a{background:var(--amarillo);}
+  .punto.c{background:#5ad1b0;}
+
+  /* ---------- CAMPO NOMBRE ---------- */
+  .campo-nombre{max-width:440px;margin:0 auto 22px;text-align:left;}
+  .campo-nombre label{
+    display:block;font-family:'Fredoka',sans-serif;font-weight:500;
+    color:var(--crema);margin-bottom:8px;font-size:1.05rem;
+  }
+  #nombre{
+    width:100%;
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:1.1rem;
+    padding:14px 18px;border-radius:14px;border:3px solid transparent;
+    background:rgba(255,255,255,.95);color:var(--texto-osc);
+    outline:none;transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  #nombre::placeholder{color:#7c9a85;font-weight:600;}
+  #nombre:focus{border-color:var(--lima);}
+  #nombre.error{border-color:var(--rojo);animation:tiembla .35s;}
+  .aviso-nombre{display:none;color:#ffd0d8;font-weight:700;margin-top:8px;font-size:.95rem;}
+  @keyframes tiembla{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+
+  /* ---------- BOTONES ---------- */
+  .btn{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:1.25rem;
+    letter-spacing:.5px;
+    border:none;
+    border-radius:50px;
+    padding:15px 42px;
+    cursor:pointer;
+    color:var(--texto-osc);
+    background:linear-gradient(180deg,var(--amarillo),#ffba08);
+    box-shadow:0 6px 0 #c98a00, 0 12px 22px rgba(0,0,0,.35);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a00,0 6px 12px rgba(0,0,0,.35);}
+
+  /* ---------- BARRA SUPERIOR QUIZ ---------- */
+  .barra-top{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;gap:14px;
+  }
+  .nombre-jug{
+    font-family:'Fredoka',sans-serif;font-size:.95rem;color:var(--lima-claro);
+    font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;
+  }
+  .marcador{
+    font-family:'Fredoka',sans-serif;font-weight:600;
+    background:var(--amarillo);color:var(--texto-osc);
+    padding:6px 16px;border-radius:30px;font-size:1rem;white-space:nowrap;
+    box-shadow:0 4px 0 #c98a00;
+  }
+  .contador{
+    font-family:'Fredoka',sans-serif;font-size:.9rem;color:var(--crema);
+    margin-bottom:6px;font-weight:500;
+  }
+  .progreso{
+    height:12px;width:100%;
+    background:rgba(0,0,0,.3);
+    border-radius:20px;overflow:hidden;margin-bottom:22px;
+    border:1px solid rgba(255,255,255,.15);
+  }
+  .progreso-relleno{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--lima),var(--lima-claro));
+    border-radius:20px;transition:width .4s ease;
+  }
+
+  /* ---------- PREGUNTA ---------- */
+  .etiqueta-tema{
+    display:inline-block;
+    font-family:'Fredoka',sans-serif;
+    font-size:.8rem;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+    background:rgba(126,217,87,.2);
+    color:var(--lima-claro);
+    border:1px solid rgba(126,217,87,.45);
+    padding:4px 14px;border-radius:30px;margin-bottom:12px;
+  }
+  .pregunta{
+    font-family:'Fredoka',sans-serif;
+    font-weight:500;
+    font-size:clamp(1.3rem,4.6vw,1.7rem);
+    line-height:1.25;
+    margin-bottom:20px;
+    animation:aparece .35s ease;
+  }
+  .opciones{display:flex;flex-direction:column;gap:12px;}
+  .opcion{
+    font-family:'Nunito',sans-serif;
+    font-weight:700;
+    font-size:1.08rem;
+    text-align:left;
+    background:rgba(255,255,255,.95);
+    color:var(--texto-osc);
+    border:3px solid transparent;
+    border-radius:16px;
+    padding:15px 18px;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+    box-shadow:0 5px 0 rgba(0,0,0,.25);
+  }
+  .opcion:hover:not(.bloqueada){transform:translateY(-2px);background:#fff;border-color:var(--lima);}
+  .opcion.bloqueada{cursor:default;}
+  .opcion.correcta{
+    background:linear-gradient(180deg,#b6f7c9,var(--verde-ok));
+    border-color:var(--verde-ok-osc);color:#063d1e;
+  }
+  .opcion.incorrecta{
+    background:linear-gradient(180deg,#ffc1cd,var(--rojo));
+    border-color:var(--rojo-osc);color:#4d0011;
+  }
+
+  /* ---------- FEEDBACK ---------- */
+  .feedback{
+    margin-top:18px;
+    border-radius:16px;
+    padding:14px 18px;
+    font-size:1.02rem;
+    line-height:1.5;
+    display:none;
+    animation:aparece .3s ease;
+  }
+  .feedback.ok{background:rgba(67,214,117,.18);border:1px solid var(--verde-ok);}
+  .feedback.mal{background:rgba(255,88,116,.18);border:1px solid var(--rojo);}
+  .feedback .res{font-family:'Fredoka',sans-serif;font-weight:600;display:block;margin-bottom:4px;font-size:1.1rem;}
+  .feedback.ok .res{color:#b6f7c9;}
+  .feedback.mal .res{color:#ffb3c0;}
+
+  .pie-quiz{margin-top:20px;text-align:center;min-height:60px;}
+
+  /* ---------- RESULTADO ---------- */
+  #resultado{text-align:center;display:none;animation:aparece .5s ease;}
+  #resultado .titulo-grande{
+    font-family:'Fredoka',sans-serif;font-weight:700;
+    font-size:clamp(1.9rem,6.5vw,2.6rem);color:var(--lima-claro);margin-bottom:4px;
+  }
+  .circulo-nota{
+    width:170px;height:170px;border-radius:50%;
+    margin:18px auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:conic-gradient(var(--lima) var(--ang,0deg), rgba(255,255,255,.12) 0deg);
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    position:relative;
+  }
+  .circulo-nota::before{
+    content:"";position:absolute;inset:14px;border-radius:50%;
+    background:var(--verde-fondo);
+  }
+  .circulo-nota .dato{position:relative;z-index:1;}
+  .circulo-nota .grande{font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.6rem;color:var(--blanco);line-height:1;}
+  .circulo-nota .peq{font-family:'Nunito',sans-serif;font-weight:700;color:var(--crema);font-size:1rem;margin-top:4px;}
+  .mensaje-final{
+    font-family:'Fredoka',sans-serif;font-weight:500;
+    font-size:1.25rem;color:var(--crema);margin:8px 0 22px;
+  }
+
+  @keyframes aparece{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes latido{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .latido{animation:latido .4s ease;}
+
+  @media(max-width:480px){
+    .marco{padding:22px 16px 26px;border-radius:22px;}
+    .btn{font-size:1.1rem;padding:14px 34px;}
+    .opcion{font-size:1rem;padding:13px 15px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="marco">
+
+  <!-- ===== INICIO ===== -->
+  <section id="inicio">
+    <h1 class="titulo-grande">Los Anfibios</h1>
+    <p class="sub">Test rápido &middot; 1º ESO</p>
+
+    <div class="campo-nombre">
+      <label for="nombre">Escribe tu nombre para empezar:</label>
+      <input id="nombre" type="text" maxlength="40" placeholder="Tu nombre y apellido" autocomplete="off"
+             onkeydown="if(event.key==='Enter'){empezar();}">
+      <div class="aviso-nombre" id="aviso-nombre">Escribe tu nombre antes de empezar.</div>
+    </div>
+
+    <div class="tarjeta-info">
+      <div class="linea"><span class="punto t"></span> <span>27 preguntas tipo test sobre <b>todo el tema</b>.</span></div>
+      <div class="linea"><span class="punto a"></span> <span>Acierta para sumar <b>puntos</b> y subir tu marcador.</span></div>
+      <div class="linea"><span class="punto c"></span> <span>Tras cada respuesta verás <b>la explicación</b>.</span></div>
+    </div>
+    <button class="btn" onclick="empezar()">¡Empezar!</button>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" style="display:none;">
+    <div class="barra-top">
+      <span class="nombre-jug" id="nombre-jug"></span>
+      <span class="marcador" id="marcador">0 puntos</span>
+    </div>
+    <div class="contador" id="contador">Pregunta 1 de 27</div>
+    <div class="progreso"><div class="progreso-relleno" id="progreso"></div></div>
+
+    <span class="etiqueta-tema" id="tema">Tema</span>
+    <p class="pregunta" id="pregunta">...</p>
+    <div class="opciones" id="opciones"></div>
+
+    <div class="feedback" id="feedback">
+      <span class="res" id="feedback-res"></span>
+      <span id="feedback-texto"></span>
+    </div>
+
+    <div class="pie-quiz" id="pie"></div>
+  </section>
+
+  <!-- ===== RESULTADO ===== -->
+  <section id="resultado">
+    <h1 class="titulo-grande" id="res-titulo">¡Test terminado!</h1>
+    <div class="circulo-nota" id="circulo">
+      <div class="dato">
+        <div class="grande" id="res-aciertos">0/27</div>
+        <div class="peq" id="res-pct">0%</div>
+      </div>
+    </div>
+    <p class="mensaje-final" id="res-mensaje"></p>
+    <button class="btn" onclick="reiniciar()">Jugar otra vez</button>
+  </section>
+
+</div>
+
+<script>
+/* ====== CONTENIDO (fiel a la presentación "LOS ANFIBIOS") ====== */
+const PREGUNTAS = [
+  // ¿QUÉ SON LOS ANFIBIOS?
+  { tema:"¿Qué son los anfibios?",
+    q:"¿Qué significa la palabra \"anfibio\"?",
+    op:["Doble vida (del griego amphi = doble, bios = vida)","Animal con escamas","Animal de gran tamaño"], c:0,
+    exp:"Anfibio viene del griego amphi (doble) y bios (vida): hace referencia a su doble forma de vida." },
+  { tema:"¿Qué son los anfibios?",
+    q:"¿A qué se refiere la \"doble vida\" de los anfibios?",
+    op:["A que viven de día y de noche","A su vida terrestre y acuática","A que tienen dos corazones"], c:1,
+    exp:"Su doble forma de vida es terrestre y acuática." },
+  { tema:"¿Qué son los anfibios?",
+    q:"¿Hace cuánto tiempo se descubrieron los anfibios?",
+    op:["Hace unos 250 millones de años","Hace unos 50 millones de años","Hace unos 1000 años"], c:0,
+    exp:"Se descubrieron hace unos 250 millones de años; son de los vertebrados más antiguos." },
+  { tema:"¿Qué son los anfibios?",
+    q:"¿Cuántos tipos de anfibios existen aproximadamente?",
+    op:["Cerca de 200","Cerca de 8000","Cerca de un millón"], c:1,
+    exp:"Existen cerca de 8000 tipos: ranas, sapos, salamandras y cecilias." },
+  { tema:"¿Qué son los anfibios?",
+    q:"¿Cuál de estos animales es un anfibio?",
+    op:["El tiburón","El águila","La salamandra"], c:2,
+    exp:"Son anfibios las ranas, los sapos, las salamandras y las cecilias." },
+  { tema:"¿Qué son los anfibios?",
+    q:"¿Qué anfibio destaca por ser capaz de regenerarse?",
+    op:["El ajolote","El sapo común","La cecilia"], c:0,
+    exp:"El ajolote es capaz de regenerarse; otro ejemplo interesante es el tritón." },
+
+  // NUTRICIÓN
+  { tema:"Nutrición",
+    q:"¿De qué se alimentan los anfibios?",
+    op:["Son herbívoros, comen plantas","Son carnívoros, comen insectos","Son filtradores"], c:1,
+    exp:"Tienen alimentación carnívora: comen insectos como moscas, mosquitos y gusanos." },
+  { tema:"Nutrición",
+    q:"¿Qué utilizan las ranas más grandes para cazar a sus presas?",
+    op:["Sus patas delanteras","Su lengua pegajosa","Sus dientes afilados"], c:1,
+    exp:"Las especies más grandes cazan pequeños mamíferos u otras ranas con su lengua pegajosa." },
+
+  // RELACIÓN
+  { tema:"Relación",
+    q:"¿Con qué órganos detectan los anfibios los estímulos?",
+    op:["Solo con los ojos","Con la vista, el oído, el olfato y la piel","Solo con la lengua"], c:1,
+    exp:"Detectan estímulos mediante vista, oído, olfato y piel." },
+  { tema:"Relación",
+    q:"La piel de los anfibios es muy sensible a...",
+    op:["Solo a la luz del sol","La humedad, la temperatura y las sustancias químicas","Nada, no es sensible"], c:1,
+    exp:"La piel es muy sensible a la humedad, la temperatura y las sustancias químicas." },
+  { tema:"Relación",
+    q:"¿Cómo se desplazan los anfibios?",
+    op:["Solo volando","Saltando, nadando o reptando","Solo caminando"], c:1,
+    exp:"Se desplazan saltando, nadando o reptando para buscar alimento o escapar." },
+  { tema:"Relación",
+    q:"¿Cómo se comunican los anfibios?",
+    op:["Mediante sonidos, colores y posturas","Solo por escrito","No se comunican"], c:0,
+    exp:"Se comunican mediante sonidos, colores y posturas." },
+
+  // REPRODUCCIÓN
+  { tema:"Reproducción",
+    q:"¿Qué tipo de fecundación tiene la mayoría de los anfibios?",
+    op:["Interna, dentro de la hembra","Externa, en el agua","No tienen fecundación"], c:1,
+    exp:"La mayoría tiene fecundación externa en el agua." },
+  { tema:"Reproducción",
+    q:"¿Cómo se reproducen los anfibios?",
+    op:["Son vivíparos","Son ovíparos: ponen huevos rodeados de gelatina protectora","Se dividen en dos"], c:1,
+    exp:"Son ovíparos: ponen huevos rodeados de una gelatina protectora." },
+  { tema:"Reproducción",
+    q:"¿Cómo se llama el abrazo del macho a la hembra para liberar el esperma?",
+    op:["Amplexus","Metamorfosis","Eclosión"], c:0,
+    exp:"El macho abraza a la hembra en el amplexus para liberar el esperma." },
+  { tema:"Reproducción",
+    q:"¿Qué transformación presentan los anfibios durante su desarrollo?",
+    op:["La fotosíntesis","La metamorfosis","La hibernación"], c:1,
+    exp:"Los anfibios presentan metamorfosis." },
+
+  // CICLO DE VIDA DE LA RANA
+  { tema:"Ciclo de vida de la rana",
+    q:"¿Dónde deposita la hembra los huevos?",
+    op:["En el agua","Bajo tierra","En los árboles"], c:0,
+    exp:"La hembra deposita los huevos en el agua." },
+  { tema:"Ciclo de vida de la rana",
+    q:"¿En qué se convierte el huevo tras unos 21 días?",
+    op:["En una rana adulta","En un renacuajo, con cola y branquias","En un sapo"], c:1,
+    exp:"Tras unos 21 días eclosiona el renacuajo, con cola y branquias." },
+  { tema:"Ciclo de vida de la rana",
+    q:"¿Qué le ocurre al renacuajo al convertirse en rana adulta?",
+    op:["Le crece más la cola","Desarrolla patas y pierde la cola","Pierde las patas"], c:1,
+    exp:"La rana adulta desarrolla patas, pierde la cola y el ciclo vuelve a empezar." },
+
+  // PARTES DEL CUERPO
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo es la piel de los anfibios?",
+    op:["Gruesa y con escamas","Muy fina, húmeda y sin escamas","Cubierta de pelo"], c:1,
+    exp:"La piel es muy fina, húmeda y sin escamas." },
+  { tema:"Partes del cuerpo",
+    q:"¿Qué permite la piel de los anfibios?",
+    op:["El intercambio de gases (respiración cutánea)","Volar","Nadar más rápido"], c:0,
+    exp:"La piel permite el intercambio de gases: la respiración cutánea." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo son los ojos de los anfibios?",
+    op:["Pequeños y hundidos","Grandes y saltones, ven en distintas direcciones","No tienen ojos"], c:1,
+    exp:"Tienen ojos grandes y saltones que permiten ver en distintas direcciones." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cuántas patas tienen generalmente los anfibios?",
+    op:["Dos","Cuatro","Seis"], c:1,
+    exp:"Generalmente tienen cuatro patas." },
+  { tema:"Partes del cuerpo",
+    q:"¿Por qué las patas traseras de ranas y sapos suelen ser más largas?",
+    op:["Para nadar más despacio","Para saltar","Para excavar"], c:1,
+    exp:"Las patas traseras suelen ser más largas para saltar (en ranas y sapos)." },
+  { tema:"Partes del cuerpo",
+    q:"¿Para qué sirven las narinas de los anfibios?",
+    op:["Son pequeños orificios para respirar","Para ver","Para oír"], c:0,
+    exp:"Las narinas son pequeños orificios para respirar." },
+  { tema:"Partes del cuerpo",
+    q:"¿Para qué tienen los anfibios la boca ancha?",
+    op:["Para capturar presas","Para respirar bajo el agua","Para excavar"], c:0,
+    exp:"Tienen la boca ancha para capturar presas." },
+  { tema:"Partes del cuerpo",
+    q:"¿En qué anfibios está presente la cola?",
+    op:["En todas las ranas adultas","En las salamandras y los renacuajos","En ningún anfibio"], c:1,
+    exp:"La cola está presente en salamandras y renacuajos." },
+];
+
+/* ====== ESTADO ====== */
+let orden=[], idx=0, puntos=0, aciertos=0, bloqueado=false, nombreJug="";
+const TOTAL=PREGUNTAS.length;
+const PUNTOS_ACIERTO=10;
+
+const $=id=>document.getElementById(id);
+
+function barajar(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function empezar(){
+  const inp=$('nombre');
+  const val=inp.value.trim();
+  if(val===""){
+    inp.classList.add('error');
+    $('aviso-nombre').style.display='block';
+    inp.focus();
+    setTimeout(()=>inp.classList.remove('error'),400);
+    return;
+  }
+  nombreJug=val;
+  orden = barajar([...Array(TOTAL).keys()]);
+  idx=0; puntos=0; aciertos=0;
+  $('nombre-jug').textContent = nombreJug;
+  $('inicio').style.display='none';
+  $('resultado').style.display='none';
+  $('quiz').style.display='block';
+  mostrar();
+}
+
+function mostrar(){
+  bloqueado=false;
+  const p = PREGUNTAS[ orden[idx] ];
+  $('contador').textContent = `Pregunta ${idx+1} de ${TOTAL}`;
+  $('marcador').textContent = `${puntos} puntos`;
+  $('progreso').style.width = ((idx)/TOTAL*100)+'%';
+  $('tema').textContent = p.tema;
+  $('pregunta').textContent = p.q;
+
+  const indices = barajar([...Array(p.op.length).keys()]);
+  const cont = $('opciones'); cont.innerHTML='';
+  indices.forEach(i=>{
+    const btn=document.createElement('button');
+    btn.className='opcion';
+    btn.textContent=p.op[i];
+    btn.dataset.correcta = (i===p.c) ? "1":"0";
+    btn.onclick=()=>responder(btn);
+    cont.appendChild(btn);
+  });
+
+  $('feedback').style.display='none';
+  $('feedback').className='feedback';
+  $('pie').innerHTML='';
+}
+
+function responder(btn){
+  if(bloqueado) return;
+  bloqueado=true;
+  const p = PREGUNTAS[ orden[idx] ];
+  const acierto = btn.dataset.correcta==="1";
+
+  document.querySelectorAll('.opcion').forEach(o=>{
+    o.classList.add('bloqueada');
+    if(o.dataset.correcta==="1"){ o.classList.add('correcta'); }
+  });
+  if(!acierto){ btn.classList.add('incorrecta'); }
+
+  const fb=$('feedback');
+  if(acierto){
+    puntos += PUNTOS_ACIERTO; aciertos++;
+    $('marcador').textContent = `${puntos} puntos`;
+    $('marcador').classList.remove('latido'); void $('marcador').offsetWidth; $('marcador').classList.add('latido');
+    fb.className='feedback ok'; $('feedback-res').textContent='¡Correcto!';
+  }else{
+    fb.className='feedback mal'; $('feedback-res').textContent='No es correcta';
+  }
+  $('feedback-texto').textContent = p.exp;
+  fb.style.display='block';
+
+  const btnSig=document.createElement('button');
+  btnSig.className='btn';
+  btnSig.textContent = (idx+1<TOTAL) ? 'Siguiente' : 'Ver resultado';
+  btnSig.onclick=siguiente;
+  $('pie').appendChild(btnSig);
+}
+
+function siguiente(){
+  idx++;
+  if(idx<TOTAL){ mostrar(); }
+  else{ terminar(); }
+}
+
+function terminar(){
+  $('progreso').style.width='100%';
+  $('quiz').style.display='none';
+  $('resultado').style.display='block';
+  const pct = Math.round(aciertos/TOTAL*100);
+  $('res-aciertos').textContent = `${aciertos}/${TOTAL}`;
+  $('res-pct').textContent = `${pct}% de aciertos`;
+
+  const circ=$('circulo');
+  let a=0; const objetivo=pct*3.6;
+  const intv=setInterval(()=>{
+    a+=objetivo/30;
+    if(a>=objetivo){a=objetivo;clearInterval(intv);}
+    circ.style.setProperty('--ang', a+'deg');
+  },18);
+
+  let titulo, msg;
+  if(pct>=90){titulo=`¡Eres un experto en anfibios, ${nombreJug}!`; msg='Casi perfecto. ¡Enhorabuena!';}
+  else if(pct>=70){titulo=`¡Muy bien, ${nombreJug}!`; msg='Has aprendido mucho sobre los anfibios.';}
+  else if(pct>=50){titulo=`¡Buen trabajo, ${nombreJug}!`; msg='Vas por buen camino. Repasa y vuelve a intentarlo.';}
+  else{titulo=`¡A seguir practicando, ${nombreJug}!`; msg='Repasa el tema y juega otra vez para mejorar.';}
+  $('res-titulo').textContent=titulo;
+  $('res-mensaje').textContent=`${msg} Conseguiste ${puntos} puntos.`;
+}
+
+function reiniciar(){
+  $('resultado').style.display='none';
+  $('inicio').style.display='block';
+  $('nombre').value=nombreJug;
+}
+
+/* ====== burbujas decorativas ====== */
+(function(){
+  const n=14;
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');
+    b.className='burbuja';
+    const size=8+Math.random()*34;
+    b.style.width=size+'px'; b.style.height=size+'px';
+    b.style.left=(Math.random()*100)+'vw';
+    b.style.animationDuration=(9+Math.random()*12)+'s';
+    b.style.animationDelay=(Math.random()*10)+'s';
+    document.body.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
